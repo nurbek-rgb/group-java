@@ -21,19 +21,27 @@ public final class Main {
 
     private static void run(String[] args) throws Exception {
         boolean demo = false;
+        boolean simulate = false;
         Path dbPath = null;
         Path report = Path.of("reports", "daily.csv");
         for (int i = 0; i < args.length; i++) {
             switch (args[i]) {
                 case "--demo" -> demo = true;
+                case "--simulate" -> simulate = true;
                 case "--db" -> { if (++i == args.length) throw new IllegalArgumentException("--db үшін файл жолы қажет"); dbPath = Path.of(args[i]); }
                 case "--report" -> { if (++i == args.length) throw new IllegalArgumentException("--report үшін файл жолы қажет"); report = Path.of(args[i]); }
-                case "--help" -> { System.out.println("java -jar target/taxi-dispatch.jar [--demo] [--db file.db] [--report report.csv]"); return; }
+                case "--help" -> { System.out.println("java -jar target/taxi-dispatch.jar [--demo | --simulate] [--db file.db] [--report report.csv]"); return; }
                 default -> throw new IllegalArgumentException("Белгісіз параметр: " + args[i]);
             }
         }
-        if (dbPath == null) dbPath = Path.of("data", demo ? "demo.db" : "taxi.db");
+        if (demo && simulate) throw new IllegalArgumentException("Choose --demo or --simulate");
+        if (dbPath == null) dbPath = Path.of("data", simulate ? "simulation-" + UUID.randomUUID() + ".db" : demo ? "demo.db" : "taxi.db");
         try (Database db = new Database(dbPath)) {
+            if (simulate) {
+                System.out.println("Simulation DB: " + dbPath.toAbsolutePath());
+                new kz.taxi.simulation.SimulationEngine(db).run(report);
+                return;
+            }
             DispatchService service = new DispatchService(db);
             try (OrderDispatcher dispatcher = new OrderDispatcher(service, 3)) {
                 System.out.println("Такси диспетчерлік жүйесі | Дерекқор: " + dbPath.toAbsolutePath());

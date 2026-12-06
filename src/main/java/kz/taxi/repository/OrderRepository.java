@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.Optional;
 import kz.taxi.model.*;
 
-public final class OrderRepository implements Repository<RideOrder> {
-    private final Database db;
-    public OrderRepository(Database db) { this.db = db; }
+public final class OrderRepository extends JdbcRepository<RideOrder> {
+
+    public OrderRepository(Database db) { super(db, "orders", OrderRepository::map); }
     public static RideOrder map(ResultSet rs) throws SQLException {
         return new RideOrder(rs.getLong("id"), rs.getLong("passenger_id"),
                 new Location(rs.getDouble("pickup_x"), rs.getDouble("pickup_y")),
@@ -19,8 +19,6 @@ public final class OrderRepository implements Repository<RideOrder> {
                 new BigDecimal(rs.getString("surge")), new BigDecimal(rs.getString("price")),
                 OrderStatus.valueOf(rs.getString("status")), Instant.parse(rs.getString("created_at")));
     }
-    @Override public Optional<RideOrder> findById(long id) { return db.query("SELECT * FROM orders WHERE id=?", OrderRepository::map, id).stream().findFirst(); }
-    @Override public List<RideOrder> findAll() { return db.query("SELECT * FROM orders ORDER BY id", OrderRepository::map); }
     @Override public void save(RideOrder order) {
         db.update("""
                 INSERT INTO orders(id,passenger_id,pickup_x,pickup_y,destination_x,destination_y,tariff,distance_km,minutes,surge,price,status,created_at)
@@ -33,5 +31,4 @@ public final class OrderRepository implements Repository<RideOrder> {
                 order.tariff(), order.distanceKm().toPlainString(), order.minutes().toPlainString(), order.surge().toPlainString(),
                 order.price().toPlainString(), order.status().name(), order.createdAt().toString());
     }
-    @Override public boolean delete(long id) { return db.update("DELETE FROM orders WHERE id=?", id) > 0; }
 }
