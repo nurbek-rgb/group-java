@@ -1,0 +1,19 @@
+/* Keep the dense dispatcher layout readable on desktop and narrow panels. */
+body { font-size:16px; }
+.nav,.primary,.secondary,.page-heading p,.driver-info strong,.tab,label,legend,input,select,td,.stat-label { font-size:14px; }
+.subtle,.stats small,.driver-info small,td small,.badge,.action,.text-button,.table-footer,.map-footer,.dialog-description,.form-note,.form-error,.dialog-actions,.empty-state p,.footer,.connection,.version,.breadcrumb { font-size:12px; }
+th { font-size:11px; }
+.search { font-size:12px!important; }
+.driver-row { gap:9px; }
+.driver-info { overflow:hidden; }
+.driver-info strong { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.driver-info small { font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.badge { font-size:11px; }
+.stat-value { font-variant-numeric:tabular-nums; }
+.empty-state h3 { font-size:16px; }
+.coordinate-inputs label { font-size:12px; }
+.form-error:empty { min-height:0; }
+.prototype p,.workspace,.profile { font-size:12px; }
+.map-footer { flex-wrap:wrap;line-height:1.6; }
+@media (max-width:800px) { .nav { font-size:0; } .top-right,.page-heading p,.primary { font-size:12px; } }
+@media (max-width:520px) { .stat-label { font-size:12px;line-height:1.5; } .stats small { font-size:11px;line-height:1.6;display:block; } .stat-value { font-size:26px;overflow-wrap:anywhere; } .map-footer { font-size:10px; } .sidebar { width:60px; } main { margin-left:60px; } .content { padding-left:12px;padding-right:12px; } .stats { gap:8px; } .stats article { padding:14px 10px; } }
